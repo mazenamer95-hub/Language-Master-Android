@@ -1,6 +1,7 @@
+
 name: Build Language Master APK
 
-on:
+'on':
   workflow_dispatch:
 
 permissions:
@@ -9,38 +10,49 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Get uploaded project archive
+      - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Extract project
         run: unzip -o LanguageMasterCloud.zip
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - name: Install packages
         working-directory: LanguageMasterCloud
         run: npm install
+
       - name: Build web app
         working-directory: LanguageMasterCloud
         run: npm run build
+
       - name: Generate Android project
         working-directory: LanguageMasterCloud
         run: npx cap add android
+
       - name: Add native background notification service
         working-directory: LanguageMasterCloud
         run: python3 patch_android.py
+
       - name: Sync Capacitor
         working-directory: LanguageMasterCloud
         run: npx cap sync android
+
       - name: Build APK
         working-directory: LanguageMasterCloud/android
         run: ./gradlew assembleDebug --no-daemon
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
