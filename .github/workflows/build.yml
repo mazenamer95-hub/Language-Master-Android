@@ -3,6 +3,9 @@ name: Build Language Master APK
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -24,34 +27,39 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Install packages
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
         working-directory: LanguageMasterCloud
         run: npm install
 
-      - name: Build web app
+      - name: Build web application
         working-directory: LanguageMasterCloud
         run: npm run build
 
-      - name: Generate Android project
+      - name: Create Android project
         working-directory: LanguageMasterCloud
         run: npx cap add android
 
-      - name: Add native background notification service
+      - name: Install native notification service
         working-directory: LanguageMasterCloud
         run: python3 patch_android.py
 
-      - name: Sync Capacitor
+      - name: Synchronize Android project
         working-directory: LanguageMasterCloud
         run: npx cap sync android
 
       - name: Build APK
         working-directory: LanguageMasterCloud/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
